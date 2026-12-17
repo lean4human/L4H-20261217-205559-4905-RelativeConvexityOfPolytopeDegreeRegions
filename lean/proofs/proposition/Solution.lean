@@ -12,6 +12,10 @@ open scoped BigOperators
 
 open private
   WhiddenQuestion11Refutation.Q
+  WhiddenQuestion11Refutation.lattice
+  WhiddenQuestion11Refutation.InteriorLattice
+  WhiddenQuestion11Refutation.p0
+  WhiddenQuestion11Refutation.p1
   WhiddenQuestion11Refutation.integral_Q
   WhiddenQuestion11Refutation.center_interior
   WhiddenQuestion11Refutation.p0_interior_lattice
@@ -170,7 +174,10 @@ private theorem whiddenEndpoint (i : Fin 2) :
   · change WhiddenDegreeSupport whiddenA (whiddenBound 0) ∧
       WhiddenDegreeAtLeast whiddenA 6 (whiddenBound 0)
     exact ⟨whiddenSupport (by norm_num) (by norm_num),
-      (whiddenDegree_iff 0).2 WhiddenQuestion11Refutation.p0_interior_lattice⟩
+      (whiddenDegree_iff 0).2 (by
+        simpa only [WhiddenQuestion11Refutation.InteriorLattice, WhiddenQuestion11Refutation.p0,
+          WhiddenQuestion11Refutation.lattice, whiddenDegreeLattice, Int.cast_zero] using
+          WhiddenQuestion11Refutation.p0_interior_lattice)⟩
   · change WhiddenDegreeSupport whiddenA (whiddenBound 2) ∧
       WhiddenDegreeAtLeast whiddenA 6 (whiddenBound 2)
     exact ⟨whiddenSupport (by norm_num) (by norm_num),
@@ -184,4 +191,7 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
     (by intro i; norm_num [whiddenWeights])
     (by norm_num [Fin.sum_univ_two, whiddenWeights])
     whiddenMidpoint whiddenEndpoint (whiddenSupport (by norm_num) (by norm_num))
-  exact WhiddenQuestion11Refutation.p1_hollow ((whiddenDegree_iff 1).1 midpointDegree)
+  apply WhiddenQuestion11Refutation.p1_hollow
+  simpa only [WhiddenQuestion11Refutation.InteriorLattice, WhiddenQuestion11Refutation.p1,
+    WhiddenQuestion11Refutation.lattice, whiddenDegreeLattice, Int.cast_one] using
+    (whiddenDegree_iff 1).1 midpointDegree
