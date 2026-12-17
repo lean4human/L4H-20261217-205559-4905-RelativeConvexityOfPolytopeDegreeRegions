@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261217-205559-4905-RelativeConvexityOfPolytopeDegreeRegions",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "7efd7fea5904a1bd1b121a74e139ea8bfff4d87a68e998419131abaadadbdf5c",
+      "source": {
+        "revision": "94e8791af84b57f07cf385db390117601e04ecde",
+        "path": "README.md",
+        "sha256": "de6f2fcb90747394d86203c521d4bc4a8635a34df823a6e22affcba6d8537242",
+        "authors": [
+          "Juliet Whidden"
+        ],
+        "locator": "Section 1, Conjecture 1.3(i), p. 2, restated in Section 2, p. 4.",
+        "prior_credit": "Juliet Whidden posed the conjecture and proved the implication to clause (ii) in Proposition 2.4. Trureturing supplied the six-dimensional construction and its Lean refutation of Question 1.1 and clause (ii), accepted as Lean4Human problem 4535. The same polytopes furnish a direct support-cone counterexample to clause (i)."
+      },
+      "reading": {
+        "en": {
+          "statement": "For every integer matrix $A\\in\\mathbb Z^{n\\times d}$ and every degree threshold $k\\in\\{0,\\ldots,d\\}$, the set $S^{\\ge k}(A)$ is convex relative to $S(A)$. Here $P_A(b)=\\{x\\in\\mathbb R^d:Ax\\le b\\}$, $S(A)$ is the support cone of $A$, and\n$$\nS^{\\ge k}(A)=\\{b\\in S(A):\\deg h^*_{P_A(b)}\\ge k\\}.\n$$",
+          "title": "Relative convexity of polytope degree regions",
+          "value": "Formalize the relative convexity conjecture for all integer matrices and degree thresholds. Proposition 2.4 and the accepted counterexample for 4535 already refute it mathematically."
+        },
+        "zh": {
+          "statement": "对任意整数矩阵 $A\\in\\mathbb Z^{n\\times d}$ 及任意次数下界 $k\\in\\{0,\\ldots,d\\}$，集合 $S^{\\ge k}(A)$ 相对于 $S(A)$ 是凸的。其中 $P_A(b)=\\{x\\in\\mathbb R^d:Ax\\le b\\}$，$S(A)$ 是 $A$ 的支撑锥，且\n$$\nS^{\\ge k}(A)=\\{b\\in S(A):\\deg h^*_{P_A(b)}\\ge k\\}.\n$$",
+          "title": "多胞体次数区域的相对凸性",
+          "value": "形式化涵盖所有整数矩阵和次数下界的相对凸性猜想。由命题 2.4，题号 4535 已验收的反例也在数学上否证了这一猜想。"
+        }
+      }
+    }
+  }
 }
