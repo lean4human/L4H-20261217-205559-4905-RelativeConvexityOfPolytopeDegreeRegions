@@ -1,0 +1,87 @@
+{
+  "clauses": [
+    {
+      "excerpt": "An element $b$ of $S(A)$ is an integer vector for which $P_A(b)$ is a full-dimensional integral polytope and every row hyperplane $A_i x=b_i$ supports $P_A(b)$. Thus every row has a nonzero normal, and equality is attained on $P_A(b)$ for every row. An integral polytope is the convex hull of a finite nonempty set of lattice points.",
+      "id": "support-cone",
+      "lean_fragment": "abbrev WhiddenDegreeSpace (d : ℕ) := Fin d → ℝ\n\nnoncomputable def whiddenDegreeLattice {d : ℕ} (v : Fin d → ℤ) : WhiddenDegreeSpace d :=\n  fun j => (v j : ℝ)\n\nnoncomputable def whiddenDegreeRow {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (i : Fin n) (x : WhiddenDegreeSpace d) : ℝ :=\n  ∑ j, (A i j : ℝ) * x j\n\ndef whiddenDegreePolytope {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (b : Fin n → ℤ) :\n    Set (WhiddenDegreeSpace d) :=\n  {x | ∀ i, whiddenDegreeRow A i x ≤ (b i : ℝ)}\n\ndef WhiddenDegreeIntegral {d : ℕ} (P : Set (WhiddenDegreeSpace d)) : Prop :=\n  ∃ V : Set (Fin d → ℤ), V.Finite ∧ V.Nonempty ∧ P = convexHull ℝ (whiddenDegreeLattice '' V)\n\n/-- A member of the support cone gives a full-dimensional lattice polytope\nwith a supporting hyperplane for every row. -/\ndef WhiddenDegreeSupport {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (b : Fin n → ℤ) : Prop :=\n  WhiddenDegreeIntegral (whiddenDegreePolytope A b) ∧ (interior (whiddenDegreePolytope A b)).Nonempty ∧\n    ∀ i, (∃ j, A i j ≠ 0) ∧ ∃ x ∈ whiddenDegreePolytope A b, whiddenDegreeRow A i x = (b i : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "By Proposition 1.2 and Theorem 2.3, the degree inequality for a support-cone member is equivalent to the existence of a lattice point in the ambient interior of $(d-k+1)P_A(b)=P_A((d-k+1)b)$.",
+      "id": "degree-threshold",
+      "lean_fragment": "/-- For a support-cone member and `k ≤ d`, Whidden's Proposition 1.2 and\nTheorem 2.3 identify degree at least `k` with an interior lattice point in\nthe `(d - k + 1)`-fold dilation. Scaling the right-hand side gives that dilation. -/\ndef WhiddenDegreeAtLeast {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (k : ℕ) (b : Fin n → ℤ) :\n    Prop :=\n  ∃ v : Fin d → ℤ, whiddenDegreeLattice v ∈ interior (whiddenDegreePolytope A (fun i => ((d - k + 1 : ℕ) : ℤ) * b i))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every integer matrix $A\\in\\mathbb Z^{n\\times d}$ and every degree threshold $k\\in\\{0,\\ldots,d\\}$, the set $S^{\\ge k}(A)$ is convex relative to $S(A)$. Here $P_A(b)=\\{x\\in\\mathbb R^d:Ax\\le b\\}$, $S(A)$ is the support cone of $A$, and\n$$\nS^{\\ge k}(A)=\\{b\\in S(A):\\deg h^*_{P_A(b)}\\ge k\\}.\n$$",
+      "id": "relative-convexity",
+      "lean_fragment": "/-- The universal assertion of Whidden, arXiv:2612.21284v1, Conjecture 1.3(i). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n d : ℕ) (A : Matrix (Fin n) (Fin d) ℤ) (k : ℕ), k ≤ d →\n  ∀ (s : ℕ), 0 < s →\n  ∀ (w : Fin s → ℝ) (input : Fin s → Fin n → ℤ) (b : Fin n → ℤ),\n    (∀ i, 0 ≤ w i ∧ w i ≤ 1) →\n    (∑ i, w i = 1) →\n    (∀ j, ∑ i, w i * (input i j : ℝ) = (b j : ℝ)) →\n    (∀ i, WhiddenDegreeSupport A (input i) ∧ WhiddenDegreeAtLeast A k (input i)) →\n    WhiddenDegreeSupport A b →\n    WhiddenDegreeAtLeast A k b",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-94e8791af84b57f07cf385db390117601e04ecde",
+  "reading": {
+    "en": {
+      "contribution": "The frozen Lean proposition formalizes clause (i) for every integer matrix and every threshold from zero through the ambient dimension. It tests the degree by an interior lattice point in the corresponding dilation. The counterexample behind problem 4535 also yields a failure for these right-hand-side combinations with one common matrix.",
+      "credit": "Juliet Whidden posed Conjecture 1.3 and proved the implications in Proposition 2.4. Trureturing supplied the six-dimensional counterexample, and loning submitted the accepted Lean4Human disproof of the interior lattice point assertion as problem 4535.",
+      "motivation": "Whidden uses the degree of the Ehrhart numerator to extend the interior lattice point question to every degree threshold. The conjecture asks whether convex combinations of right-hand sides preserve that threshold whenever the resulting polytope still belongs to the support cone.",
+      "statement": "For every integer matrix $A\\in\\mathbb Z^{n\\times d}$ and every degree threshold $k\\in\\{0,\\ldots,d\\}$, the set $S^{\\ge k}(A)$ is convex relative to $S(A)$. Here $P_A(b)=\\{x\\in\\mathbb R^d:Ax\\le b\\}$, $S(A)$ is the support cone of $A$, and\n$$\nS^{\\ge k}(A)=\\{b\\in S(A):\\deg h^*_{P_A(b)}\\ge k\\}.\n$$",
+      "title": "Relative convexity of polytope degree regions"
+    },
+    "zh": {
+      "contribution": "冻结的 Lean 命题形式化了条款 (i)，涵盖所有整数矩阵和从零到环境空间维数的每个次数下界。它通过检查多胞体经相应倍数放大后是否含有内部格点，判断次数是否达到下界。题号 4535 的反例也能用一个共同矩阵表示，从而给出右端向量凸组合的反例。",
+      "credit": "Juliet Whidden 提出了猜想 1.3，并在命题 2.4 中证明了各条款之间的蕴含关系。Trureturing 给出了六维反例，loning 在 Lean4Human 题号 4535 提交了已验收的内部格点命题的形式化否证。",
+      "motivation": "Whidden 用埃尔哈特级数分子的次数将内部格点问题推广到各个次数下界。猜想询问，若右端向量的凸组合仍属于支撑锥，所得多胞体是否仍满足同一个次数下界。",
+      "statement": "对任意整数矩阵 $A\\in\\mathbb Z^{n\\times d}$ 及任意次数下界 $k\\in\\{0,\\ldots,d\\}$，集合 $S^{\\ge k}(A)$ 相对于 $S(A)$ 是凸的。其中 $P_A(b)=\\{x\\in\\mathbb R^d:Ax\\le b\\}$，$S(A)$ 是 $A$ 的支撑锥，且\n$$\nS^{\\ge k}(A)=\\{b\\in S(A):\\deg h^*_{P_A(b)}\\ge k\\}.\n$$",
+      "title": "多胞体次数区域的相对凸性"
+    }
+  },
+  "repository": "lean4human/L4H-20261217-205559-4905-RelativeConvexityOfPolytopeDegreeRegions",
+  "review_scope": {
+    "boundary_cases": "A zero row prevents support membership because it defines no proper affine hyperplane. If A has a nonzero recession direction, every nonempty feasible P_A(b) is unbounded and the support cone is empty. Rank-deficient A with positive d is included in this case. When n = d = 0, the unique polytope and its lattice are a singleton and k = 0. The definition also includes k = 0, k = d, weights zero and one, repeated inputs and singleton families.",
+    "correspondence": {
+      "conclusion": "The averaged right-hand side satisfies the same degree bound, so its polytope has a lattice point in the ambient interior of the specified dilation.",
+      "correspondence": "The frozen target and README match the files at the pinned source revision byte for byte. The registered Lean string and publication request match the target bytes and review digest. The stored English title, statement, source and assumptions match the frozen README. The Chinese fields preserve each mathematical condition and the same source attribution.",
+      "definitions": "The ambient space is ℝᵈ and the lattice is ℤᵈ. The polytope is the intersection of the closed row halfspaces. Support membership requires an integer right-hand side, a full-dimensional lattice polytope and a supporting hyperplane for every row. On this domain degree at least k means that the positive (d − k + 1)-fold dilation has an ambient interior lattice point.",
+      "hypotheses": "The family is finite and nonempty. All input right-hand sides belong to the same matrix's support cone and meet the same degree threshold. The real weights lie in the closed unit interval and sum to one. The exact coordinatewise average must be an integer vector belonging to the support cone.",
+      "reviewer": "site-review-QqM8TrCJ6rP7EGHWePgGO5FRwwy8IRxBUFuXT5qliJM",
+      "scope": "Clause (i) compares right-hand sides for one arbitrary matrix at a time across its full support cone. The paper gives implication from (i) to the equivalent Minkowski and translation clauses (ii) and (iii) in Proposition 2.4. Proposition 2.5 gives a converse from (ii) on a single type cone. The accepted alternate wording of (iii) is already documented on 4535.",
+      "source_statement": "Whidden, arXiv:2612.21284v1, Section 1, Conjecture 1.3(i), p. 2, asserts relative convexity of the degree-at-least-k region in the support cone for every integer matrix and every k from zero through d. Section 2 restates the clause on p. 4."
+    },
+    "dependencies": "The frozen file uses Mathlib for matrices, real convex hulls, finite sums and ambient interior. Whidden's Proposition 1.2 and Theorem 2.3 justify the degree criterion. Proposition 2.4 and the checked 4535 refutation establish the mathematical outcome, and the common matrix for the six-dimensional construction gives a direct witness.",
+    "domains": "Natural row count n and ambient dimension d index every integer n by d matrix. Coordinates of points and weights are real. Right-hand sides and lattice witnesses have integer coordinates. The threshold is a natural number at most d, and the family size is a positive natural number.",
+    "nonvacuity": "The cube [−1,1]ᵈ given by the positive and negative coordinate normals has a supporting hyperplane for each row and the origin is an interior lattice point. More decisively, the six-dimensional polytopes underlying 4535 give two genuine support-cone inputs and a support-cone midpoint with no interior lattice point at k = d.",
+    "preparer": "site-publication-94e8791af84b57f07cf385db390117601e04ecde",
+    "reviewer": "site-review-QqM8TrCJ6rP7EGHWePgGO5FRwwy8IRxBUFuXT5qliJM",
+    "source_sha256": "de6f2fcb90747394d86203c521d4bc4a8635a34df823a6e22affcba6d8537242",
+    "target_digest": "7efd7fea5904a1bd1b121a74e139ea8bfff4d87a68e998419131abaadadbdf5c"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Juliet Whidden"
+    ],
+    "locator": "Section 1, Conjecture 1.3(i), p. 2, restated in Section 2, p. 4.",
+    "path": "README.md",
+    "prior_credit": "Juliet Whidden posed the conjecture and proved the implication to clause (ii) in Proposition 2.4. Trureturing supplied the six-dimensional construction and its Lean refutation of Question 1.1 and clause (ii), accepted as Lean4Human problem 4535. The same polytopes furnish a direct support-cone counterexample to clause (i).",
+    "revision": "94e8791af84b57f07cf385db390117601e04ecde",
+    "sha256": "de6f2fcb90747394d86203c521d4bc4a8635a34df823a6e22affcba6d8537242"
+  },
+  "source_digest": "de6f2fcb90747394d86203c521d4bc4a8635a34df823a6e22affcba6d8537242",
+  "sources": {
+    "README.md": {
+      "sha256": "de6f2fcb90747394d86203c521d4bc4a8635a34df823a6e22affcba6d8537242"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Convex.Combination\nimport Mathlib.Data.Matrix.Basic\nimport Mathlib.Topology.MetricSpace.Pseudo.Pi\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\nopen scoped BigOperators\n\nabbrev WhiddenDegreeSpace (d : ℕ) := Fin d → ℝ\n\nnoncomputable def whiddenDegreeLattice {d : ℕ} (v : Fin d → ℤ) : WhiddenDegreeSpace d :=\n  fun j => (v j : ℝ)\n\nnoncomputable def whiddenDegreeRow {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (i : Fin n) (x : WhiddenDegreeSpace d) : ℝ :=\n  ∑ j, (A i j : ℝ) * x j\n\ndef whiddenDegreePolytope {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (b : Fin n → ℤ) :\n    Set (WhiddenDegreeSpace d) :=\n  {x | ∀ i, whiddenDegreeRow A i x ≤ (b i : ℝ)}\n\ndef WhiddenDegreeIntegral {d : ℕ} (P : Set (WhiddenDegreeSpace d)) : Prop :=\n  ∃ V : Set (Fin d → ℤ), V.Finite ∧ V.Nonempty ∧ P = convexHull ℝ (whiddenDegreeLattice '' V)\n\n/-- A member of the support cone gives a full-dimensional lattice polytope\nwith a supporting hyperplane for every row. -/\ndef WhiddenDegreeSupport {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (b : Fin n → ℤ) : Prop :=\n  WhiddenDegreeIntegral (whiddenDegreePolytope A b) ∧ (interior (whiddenDegreePolytope A b)).Nonempty ∧\n    ∀ i, (∃ j, A i j ≠ 0) ∧ ∃ x ∈ whiddenDegreePolytope A b, whiddenDegreeRow A i x = (b i : ℝ)\n\n/-- For a support-cone member and `k ≤ d`, Whidden's Proposition 1.2 and\nTheorem 2.3 identify degree at least `k` with an interior lattice point in\nthe `(d - k + 1)`-fold dilation. Scaling the right-hand side gives that dilation. -/\ndef WhiddenDegreeAtLeast {n d : ℕ} (A : Matrix (Fin n) (Fin d) ℤ) (k : ℕ) (b : Fin n → ℤ) :\n    Prop :=\n  ∃ v : Fin d → ℤ, whiddenDegreeLattice v ∈ interior (whiddenDegreePolytope A (fun i => ((d - k + 1 : ℕ) : ℤ) * b i))\n\n/-- The universal assertion of Whidden, arXiv:2612.21284v1, Conjecture 1.3(i). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n d : ℕ) (A : Matrix (Fin n) (Fin d) ℤ) (k : ℕ), k ≤ d →\n  ∀ (s : ℕ), 0 < s →\n  ∀ (w : Fin s → ℝ) (input : Fin s → Fin n → ℤ) (b : Fin n → ℤ),\n    (∀ i, 0 ≤ w i ∧ w i ≤ 1) →\n    (∑ i, w i = 1) →\n    (∀ j, ∑ i, w i * (input i j : ℝ) = (b j : ℝ)) →\n    (∀ i, WhiddenDegreeSupport A (input i) ∧ WhiddenDegreeAtLeast A k (input i)) →\n    WhiddenDegreeSupport A b →\n    WhiddenDegreeAtLeast A k b\n",
+    "state": "preparing",
+    "target_digest": "7efd7fea5904a1bd1b121a74e139ea8bfff4d87a68e998419131abaadadbdf5c"
+  },
+  "target_id": "proposition"
+}
