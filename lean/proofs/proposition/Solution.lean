@@ -167,6 +167,10 @@ private theorem whiddenMidpoint (i : Fin 10) :
     ∑ j, whiddenWeights j * (whiddenInputs j i : ℝ) = (whiddenBound 1 i : ℝ) := by
   fin_cases i <;> norm_num [Fin.sum_univ_two, whiddenWeights, whiddenInputs, whiddenBound]
 
+private theorem whiddenLattice_bridge (v : Fin 6 → ℤ) :
+    WhiddenQuestion11Refutation.lattice v = whiddenDegreeLattice v := by
+  rfl
+
 private theorem whiddenEndpoint (i : Fin 2) :
     WhiddenDegreeSupport whiddenA (whiddenInputs i) ∧
       WhiddenDegreeAtLeast whiddenA 6 (whiddenInputs i) := by
@@ -176,7 +180,7 @@ private theorem whiddenEndpoint (i : Fin 2) :
     exact ⟨whiddenSupport (by norm_num) (by norm_num),
       (whiddenDegree_iff 0).2 (by
         simpa only [WhiddenQuestion11Refutation.InteriorLattice, WhiddenQuestion11Refutation.p0,
-          WhiddenQuestion11Refutation.lattice, whiddenDegreeLattice, Int.cast_zero] using
+          whiddenLattice_bridge, Int.cast_zero] using
           WhiddenQuestion11Refutation.p0_interior_lattice)⟩
   · change WhiddenDegreeSupport whiddenA (whiddenBound 2) ∧
       WhiddenDegreeAtLeast whiddenA 6 (whiddenBound 2)
@@ -193,5 +197,5 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
     whiddenMidpoint whiddenEndpoint (whiddenSupport (by norm_num) (by norm_num))
   apply WhiddenQuestion11Refutation.p1_hollow
   simpa only [WhiddenQuestion11Refutation.InteriorLattice, WhiddenQuestion11Refutation.p1,
-    WhiddenQuestion11Refutation.lattice, whiddenDegreeLattice, Int.cast_one] using
+    whiddenLattice_bridge, Int.cast_one] using
     (whiddenDegree_iff 1).1 midpointDegree
